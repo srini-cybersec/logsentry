@@ -1,0 +1,99 @@
+# Correlation rules - aggregate behaviour across multiple base detections.
+title: SSH brute-force attack
+id: corr-ssh-bruteforce
+type: correlation
+description: Many failed SSH logons from one source IP in a short window.
+level: high
+correlation:
+  type: event_count
+  rules:
+    - linux-ssh-failed-password
+  group-by:
+    - src_ip
+  timespan: 60s
+  condition:
+    gte: 5
+tags:
+  - attack.credential_access
+  - attack.t1110.001
+remediation: Block the source IP; review whether any logon later succeeded.
+---
+title: Successful SSH logon after brute-force
+id: corr-ssh-bruteforce-success
+type: correlation
+description: A source IP brute-forced SSH and then authenticated successfully.
+level: critical
+correlation:
+  type: temporal_sequence
+  rules:
+    - linux-ssh-failed-password
+    - linux-ssh-accepted-password
+  group-by:
+    - src_ip
+  timespan: 300s
+  ordered: true
+tags:
+  - attack.credential_access
+  - attack.lateral_movement
+  - attack.t1110.001
+remediation: Treat the host as compromised; rotate credentials and investigate.
+---
+title: Windows logon brute-force
+id: corr-win-bruteforce
+type: correlation
+description: Repeated Windows 4625 failures for the same account.
+level: high
+correlation:
+  type: event_count
+  rules:
+    - win-logon-failure
+  group-by:
+    - user
+  timespan: 120s
+  condition:
+    gte: 6
+tags:
+  - attack.credential_access
+  - attack.t1110
+remediation: Lock the account and verify the source workstation.
+---
+title: Horizontal port scan
+id: corr-port-scan
+type: correlation
+description: One source IP touched many distinct destination ports quickly.
+level: medium
+correlation:
+  type: value_count
+  rules:
+    - web-404
+    - linux-ssh-failed-password
+  group-by:
+    - src_ip
+  count-field: port
+  timespan: 60s
+  condition:
+    gte: 10
+tags:
+  - attack.discovery
+  - attack.t1046
+remediation: Investigate the scanning host; confirm exposure of those ports.
+---
+title: Web forced-browsing / content discovery
+id: corr-web-forced-browsing
+type: correlation
+description: One source IP generated many distinct 404s - directory brute force.
+level: medium
+correlation:
+  type: value_count
+  rules:
+    - web-404
+  group-by:
+    - src_ip
+  count-field: url
+  timespan: 30s
+  condition:
+    gte: 15
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+remediation: Rate-limit the source and confirm no sensitive paths were found.

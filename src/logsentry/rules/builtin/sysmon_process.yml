@@ -1,0 +1,107 @@
+# Sysmon / process-creation detections (Event ID 1)
+title: PowerShell encoded command
+id: sysmon-powershell-encoded
+description: PowerShell launched with an encoded command - common obfuscation.
+level: high
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    command_line|contains:
+      - '-enc'
+      - '-EncodedCommand'
+      - '-ec '
+  powershell:
+    process|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  condition: selection and powershell
+fields:
+  - command_line
+  - host
+tags:
+  - attack.execution
+  - attack.t1059.001
+remediation: Decode the command, inspect payload, and isolate the host.
+---
+title: LOLBin download via certutil/bitsadmin
+id: sysmon-lolbin-download
+description: Living-off-the-land binary used to download a remote payload.
+level: high
+detection:
+  selection_proc:
+    process|endswith:
+      - '\certutil.exe'
+      - '\bitsadmin.exe'
+      - '\curl.exe'
+  selection_args:
+    command_line|contains:
+      - 'urlcache'
+      - '/transfer'
+      - 'http://'
+      - 'https://'
+  condition: selection_proc and selection_args
+fields:
+  - command_line
+tags:
+  - attack.command_and_control
+  - attack.t1105
+remediation: Block the destination URL and review what was fetched.
+---
+title: Credential dumping via LSASS access
+id: sysmon-lsass-access
+description: A process accessed LSASS memory - possible credential dumping.
+level: critical
+detection:
+  selection:
+    command_line|contains:
+      - 'lsass'
+      - 'sekurlsa'
+      - 'comsvcs.dll, MiniDump'
+  condition: selection
+fields:
+  - command_line
+  - process
+tags:
+  - attack.credential_access
+  - attack.t1003.001
+remediation: Isolate host immediately; rotate all credentials used on it.
+---
+title: Suspicious discovery/recon commands
+id: sysmon-recon
+description: Host/network discovery commands frequently used post-exploitation.
+level: medium
+detection:
+  selection:
+    command_line|contains:
+      - 'whoami'
+      - 'net group "domain admins"'
+      - 'nltest /domain_trusts'
+      - 'ipconfig /all'
+  condition: selection
+fields:
+  - command_line
+tags:
+  - attack.discovery
+  - attack.t1087
+---
+title: Mshta or rundll32 remote execution
+id: sysmon-mshta-rundll32
+description: mshta/rundll32 invoked with a remote or script payload.
+level: high
+detection:
+  selection:
+    process|endswith:
+      - '\mshta.exe'
+      - '\rundll32.exe'
+    command_line|contains:
+      - 'http'
+      - 'javascript:'
+      - 'vbscript:'
+  condition: selection
+fields:
+  - command_line
+tags:
+  - attack.defense_evasion
+  - attack.t1218.005

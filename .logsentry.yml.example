@@ -1,0 +1,25 @@
+# Example LogSentry configuration. Copy to .logsentry.yml to activate.
+# Everything here is optional; CLI flags and LOGSENTRY_* env vars override it.
+
+# Enable the bundled detection + correlation rule packs.
+use_builtin_rules: true
+
+# Extra rule files or directories (Sigma-style YAML).
+rule_paths:
+  - ./rules
+
+# Suppress alerts below this severity (info|low|medium|high|critical).
+min_severity: low
+
+# Exit non-zero if any alert is at/above this severity (CI/CD gate).
+fail_on: high
+
+# Rule ids to silence (false positives, known-noisy detections).
+exclude_rules:
+  - web-404
+
+# Force an input format instead of auto-detecting (jsonl|json|csv|syslog|kv).
+# forced_format: jsonl
+
+# Cap the number of events analysed (0 = unlimited).
+max_events: 0

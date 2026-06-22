@@ -1,0 +1,21 @@
+# Run LogSentry against logs mounted from the host.
+#   docker compose run --rm logsentry scan /data/auth.log
+services:
+  logsentry:
+    build: .
+    image: srini-cybersec/logsentry:latest
+    # Hardened runtime: no new privileges, read-only root, all caps dropped.
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    network_mode: none
+    volumes:
+      # Mount your logs read-only and a writable directory for reports.
+      - ./examples/sample_logs:/data:ro
+      - ./scan-output:/out
+    environment:
+      LOGSENTRY_MIN_SEVERITY: "info"
+    command: ["scan", "/data", "--format", "json", "-o", "/out/report.json"]

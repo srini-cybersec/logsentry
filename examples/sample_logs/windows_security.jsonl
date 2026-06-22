@@ -1,0 +1,9 @@
+{"TimeCreated":"2026-06-22T11:00:01Z","EventID":4625,"TargetUserName":"administrator","IpAddress":"198.51.100.7","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:00:11Z","EventID":4625,"TargetUserName":"administrator","IpAddress":"198.51.100.7","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:00:21Z","EventID":4625,"TargetUserName":"administrator","IpAddress":"198.51.100.7","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:00:31Z","EventID":4625,"TargetUserName":"administrator","IpAddress":"198.51.100.7","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:00:41Z","EventID":4625,"TargetUserName":"administrator","IpAddress":"198.51.100.7","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:00:51Z","EventID":4625,"TargetUserName":"administrator","IpAddress":"198.51.100.7","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:01:05Z","EventID":4624,"TargetUserName":"administrator","IpAddress":"198.51.100.7","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:05:00Z","EventID":1102,"SubjectUserName":"administrator","Computer":"DC01"}
+{"TimeCreated":"2026-06-22T11:06:00Z","EventID":4732,"TargetUserName":"svc-backup","Computer":"DC01"}

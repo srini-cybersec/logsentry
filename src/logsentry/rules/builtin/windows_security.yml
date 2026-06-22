@@ -1,0 +1,79 @@
+# Windows Security event log detections (EVTX exported to JSON)
+title: Windows failed logon
+id: win-logon-failure
+description: Windows Security event 4625 - an account failed to log on.
+level: low
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    event_id: 4625
+  condition: selection
+fields:
+  - user
+  - src_ip
+tags:
+  - attack.credential_access
+  - attack.t1110
+---
+title: Windows successful logon
+id: win-logon-success
+description: Windows Security event 4624 - an account successfully logged on.
+level: informational
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    event_id: 4624
+  condition: selection
+fields:
+  - user
+  - src_ip
+tags:
+  - attack.t1078
+---
+title: Security event log cleared
+id: win-eventlog-cleared
+description: Event 1102 - the Windows Security audit log was cleared.
+level: high
+detection:
+  selection:
+    event_id: 1102
+  condition: selection
+fields:
+  - user
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001
+remediation: Treat as anti-forensics; correlate with surrounding activity.
+---
+title: User added to privileged group
+id: win-priv-group-add
+description: Event 4732 - a member was added to a security-enabled local group.
+level: high
+detection:
+  selection:
+    event_id: 4732
+  condition: selection
+fields:
+  - user
+tags:
+  - attack.persistence
+  - attack.t1098
+remediation: Verify the group change against change-management records.
+---
+title: New computer/user account created
+id: win-account-created
+description: Event 4720 - a user account was created.
+level: medium
+detection:
+  selection:
+    event_id: 4720
+  condition: selection
+fields:
+  - user
+tags:
+  - attack.persistence
+  - attack.t1136.002

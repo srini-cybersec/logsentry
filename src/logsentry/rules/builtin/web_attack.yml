@@ -1,0 +1,89 @@
+# Web server access-log attack detections
+title: SQL injection attempt in request
+id: web-sqli
+description: Request URI contains common SQL injection signatures.
+level: high
+logsource:
+  category: webserver
+detection:
+  selection:
+    url|re: "(?i)(union(\\s|/\\*.*\\*/)+select|or\\s+1=1|sleep\\(|information_schema|';--|xp_cmdshell)"
+  condition: selection
+fields:
+  - url
+  - src_ip
+tags:
+  - attack.initial_access
+  - attack.t1190
+remediation: Confirm WAF coverage and parameterised queries on the endpoint.
+---
+title: Path traversal / LFI attempt
+id: web-path-traversal
+description: Request URI attempts directory traversal or local file inclusion.
+level: high
+detection:
+  selection:
+    url|contains:
+      - '../'
+      - '..%2f'
+      - '%2e%2e/'
+      - '/etc/passwd'
+      - 'php://filter'
+  condition: selection
+fields:
+  - url
+  - src_ip
+tags:
+  - attack.t1083
+  - attack.t1190
+---
+title: Web shell access
+id: web-shell-access
+description: Request targets a known web shell filename.
+level: critical
+detection:
+  selection:
+    url|re: "(?i)/(c99|r57|wso|b374k|shell|cmd|backdoor)\\.(php|asp|aspx|jsp)"
+  condition: selection
+fields:
+  - url
+  - src_ip
+tags:
+  - attack.persistence
+  - attack.t1505.003
+remediation: Pull the file, image the host, and hunt for initial access.
+---
+title: Vulnerability scanner user-agent
+id: web-scanner-ua
+description: Request user-agent matches a known scanning tool.
+level: medium
+detection:
+  selection:
+    user_agent|contains:
+      - 'sqlmap'
+      - 'nikto'
+      - 'nmap'
+      - 'masscan'
+      - 'acunetix'
+      - 'nuclei'
+  condition: selection
+fields:
+  - src_ip
+  - user_agent
+tags:
+  - attack.reconnaissance
+  - attack.t1595
+---
+title: HTTP 404 not-found response
+id: web-404
+description: Server returned 404 - used to detect forced-browsing sweeps.
+level: informational
+detection:
+  selection:
+    status_code: 404
+  condition: selection
+fields:
+  - src_ip
+  - url
+tags:
+  - attack.t1595

@@ -1,0 +1,72 @@
+# Linux authentication detections (auth.log / secure / sshd)
+title: SSH failed password
+id: linux-ssh-failed-password
+description: A failed SSH password authentication attempt.
+level: low
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    service: sshd
+    message|contains: 'Failed password'
+  condition: selection
+fields:
+  - src_ip
+  - user
+tags:
+  - attack.credential_access
+  - attack.t1110
+references:
+  - https://attack.mitre.org/techniques/T1110/
+remediation: Investigate the source IP; enforce key-based auth and fail2ban.
+---
+title: SSH accepted password
+id: linux-ssh-accepted-password
+description: A successful SSH password authentication.
+level: informational
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    service: sshd
+    message|contains: 'Accepted password'
+  condition: selection
+fields:
+  - src_ip
+  - user
+tags:
+  - attack.t1078
+---
+title: Sudo to root by non-privileged context
+id: linux-sudo-root
+description: A sudo command was executed.
+level: low
+detection:
+  selection:
+    service: sudo
+    message|contains: 'COMMAND='
+  condition: selection
+fields:
+  - user
+tags:
+  - attack.privilege_escalation
+  - attack.t1548.003
+---
+title: New user account created
+id: linux-useradd
+description: A new local user account was created (useradd / adduser).
+level: medium
+detection:
+  selection:
+    message|contains:
+      - 'new user'
+      - 'useradd'
+  condition: selection
+fields:
+  - user
+tags:
+  - attack.persistence
+  - attack.t1136.001
+remediation: Confirm the account creation was authorised; remove if not.
